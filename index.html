@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KINETA — Mobile Health & Wearable UI/UX Prototype</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Typography: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            canvas: '#ECE6DF',
+            surface: '#FAF8F5',
+            card: '#F2EFEA',
+            cardAlt: '#E9E3DA',
+            ink: '#1A1918',
+            muted: '#7E766D',
+            terracotta: '#E85D3F',
+            terracottaDeep: '#C9472B',
+            blush: '#F7DDD4',
+            sage: '#2E7D5B',
+            amberTone: '#C87D28',
+          },
+          boxShadow: {
+            phone: '0 34px 85px -18px rgba(26, 25, 24, 0.34), 0 10px 26px -8px rgba(26, 25, 24, 0.14)',
+            dock: '0 12px 30px -8px rgba(26, 25, 24, 0.18), 0 2px 6px rgba(26, 25, 24, 0.08)',
+            chip: '0 4px 14px rgba(26, 25, 24, 0.09)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #e9e4dc;
+      background-image:
+        radial-gradient(circle at 72% 12%, rgba(255, 255, 255, 0.72), transparent 30%),
+        linear-gradient(135deg, #f1ede7 0%, #e5ded5 58%, #d8cec3 100%);
+      color: #1A1918;
+      min-height: 100vh;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    input[type='range'].kineta-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type='range'].kineta-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      border: 2.5px solid #E85D3F;
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.22);
+    }
+
+    .cadence-tile {
+      transition: transform 0.14s ease, filter 0.14s ease, background-color 0.22s ease;
+    }
+
+    .cadence-tile:hover {
+      transform: scale(1.22);
+      filter: brightness(0.95);
+    }
+
+    .kineta-page { position: relative; }
+    .topbar { min-height: 52px; }
+    .brand-mark { width: 29px; height: 29px; border-radius: 10px; background: #e85d3f; display: grid; place-items: center; transform: rotate(-8deg); }
+    .brand-mark span { width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%; }
+    .portfolio-layout { display: grid; grid-template-columns: minmax(230px, 285px) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
+    .intro-panel { padding: 18px 0 24px; max-width: 300px; }
+    .eyebrow { display: flex; align-items: center; gap: 9px; color: #8a7d72; font-size: 9px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; }
+    .eyebrow > span { width: 7px; height: 7px; background: #e85d3f; border-radius: 50%; }
+    .intro-panel h1 { font-size: clamp(43px, 4.3vw, 64px); line-height: .99; letter-spacing: -.075em; font-weight: 800; margin: 28px 0 20px; color: #1a1918; }
+    .intro-panel h1 em, .showcase-heading h2 em { color: #e85d3f; font-style: normal; }
+    .intro-copy { color: #766e66; font-size: 13px; line-height: 1.9; max-width: 260px; }
+    .intro-rule { height: 1px; background: rgba(26, 25, 24, .14); margin: 27px 0 22px; }
+    .feature-list { display: grid; gap: 18px; }
+    .feature-list > div { display: flex; align-items: flex-start; gap: 13px; }
+    .feature-icon { width: 28px; height: 28px; border: 1px solid rgba(232, 93, 63, .4); color: #d95538; border-radius: 9px; display: grid; place-items: center; font: 700 9px 'JetBrains Mono', monospace; flex: none; }
+    .feature-list b { display: block; font-size: 11px; color: #24211e; margin: 1px 0 4px; }
+    .feature-list small { display: block; color: #8a8178; font-size: 10px; line-height: 1.5; }
+    .intro-bottom { margin-top: 32px; font-size: 8px; font-weight: 800; letter-spacing: .13em; color: #81776e; display: flex; align-items: center; gap: 8px; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #2e7d5b; box-shadow: 0 0 0 4px rgba(46, 125, 91, .1); }
+
+    /* Three side-by-side mobile previews */
+    .device-showcase { min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.8vw, 24px); align-items: start; }
+    .showcase-heading { grid-column: 1 / -1; display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 4px; }
+    .showcase-heading h2 { font-size: clamp(23px, 2.2vw, 31px); line-height: 1.12; letter-spacing: -.055em; font-weight: 800; margin-top: 8px; color: #1a1918; }
+    .showcase-index { font: 600 10px 'JetBrains Mono', monospace; color: #756b62; padding-bottom: 4px; }
+    .showcase-index i { color: #e85d3f; font-style: normal; padding: 0 5px; }
+
+    .device-card { min-width: 0; display: flex; flex-direction: column; align-items: center; width: 100%; }
+    .device-caption { width: 100%; display: flex; align-items: center; gap: 8px; padding: 0 2px 12px; color: #27231f; }
+    .device-caption > span { color: #e85d3f; font: 700 10px 'JetBrains Mono', monospace; }
+    .device-caption b { font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .device-caption small { margin-left: auto; color: #9a8e83; font: 700 8px 'JetBrains Mono', monospace; letter-spacing: .1em; }
+
+    .device-frame {
+      width: 100%;
+      max-width: 390px;
+      height: 760px;
+      border-radius: 46px;
+      padding: 11px;
+      box-shadow: 0 26px 55px -25px rgba(34, 27, 22, .48), 0 5px 15px rgba(34, 27, 22, .12);
+    }
+    .device-frame > div.relative.flex-1 { border-radius: 36px; }
+
+    /* Styled Realm Footer matched to KINETA palette */
+    .realm-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px 24px;
+      margin-top: 38px;
+      padding: 18px 24px;
+      background: linear-gradient(135deg, #211e1b 0%, #2a2521 100%);
+      color: #f8f3ed;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 18px 40px -20px rgba(26, 25, 24, 0.45);
+    }
+
+    .footer-project {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-project::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e85d3f;
+      box-shadow: 0 0 0 5px rgba(232, 93, 63, 0.16);
+      flex: none;
+    }
+
+    .footer-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #faf8f5;
+    }
+
+    .footer-credit {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #b8aea4;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .footer-author {
+      color: #f48c74;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+
+    .footer-brands {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+
+    .footer-brands a {
+      color: #f8f3ed;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .footer-brands a:hover {
+      background: #e85d3f;
+      border-color: #e85d3f;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .footer-divider {
+      color: #e85d3f;
+      font-size: 10px;
+      line-height: 1;
+    }
+
+    @media (max-width: 1180px) {
+      .portfolio-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 22px; }
+      .device-showcase { gap: 12px; }
+      .device-frame { height: 690px; border-radius: 38px; padding: 9px; }
+      .device-frame > div.relative.flex-1 { border-radius: 30px; }
+    }
+
+    @media (max-width: 900px) {
+      .portfolio-layout { grid-template-columns: 1fr; }
+      .intro-panel { max-width: 680px; padding: 12px 0 6px; }
+      .intro-panel h1 { font-size: clamp(42px, 8vw, 60px); margin: 18px 0 12px; }
+      .intro-copy { max-width: 520px; }
+      .feature-list { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .device-showcase { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .device-frame { height: 640px; }
+    }
+
+    @media (max-width: 760px) {
+      .kineta-page { padding-left: 14px; padding-right: 14px; }
+      .device-showcase { grid-template-columns: 1fr; gap: 26px; }
+      .device-card { max-width: 390px; margin: 0 auto; }
+      .device-frame { height: 740px; }
+      .feature-list { grid-template-columns: 1fr; gap: 12px; }
+      .realm-footer { flex-direction: column; align-items: flex-start; padding: 18px 20px; gap: 12px; }
+      .footer-credit { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+
+<body class="antialiased selection:bg-terracotta/20 selection:text-ink">
+  <div class="kineta-page min-h-screen w-full max-w-[1480px] mx-auto px-4 py-6 sm:px-7 lg:px-10 lg:py-9">
+    <header class="topbar flex flex-wrap items-center justify-between gap-4 mb-8">
+      <a class="brand-lockup flex items-center gap-3" href="#" aria-label="KINETA home">
+        <span class="brand-mark"><span></span></span>
+        <span class="text-lg font-extrabold tracking-[0.12em] text-ink">KINETA</span>
+        <span class="hidden sm:inline text-[11px] tracking-[0.16em] uppercase text-muted border-l border-black/15 pl-3">Wearable Health System</span>
+      </a>
+      <div class="topbar-note hidden md:flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase text-muted">
+        <span class="w-1.5 h-1.5 rounded-full bg-sage"></span> Live wellness concept <span class="mx-2 text-black/20">/</span> 01 — 03
+      </div>
+    </header>
+
+    <div class="portfolio-layout">
+      <aside class="intro-panel">
+        <p class="eyebrow"><span></span> Connected health experience</p>
+        <h1>Know your<br><em>body.</em><br>Move with<br>purpose.</h1>
+        <p class="intro-copy">A smarter daily health companion that turns wearable signals into clear, useful decisions.</p>
+        <div class="intro-rule"></div>
+        <div class="feature-list">
+          <div><span class="feature-icon">01</span><span><b>Daily readiness</b><small>Start with a clear picture of your day.</small></span></div>
+          <div><span class="feature-icon">02</span><span><b>Pulse &amp; recovery</b><small>Understand the signals behind your energy.</small></span></div>
+          <div><span class="feature-icon">03</span><span><b>Activity patterns</b><small>Spot consistency and build better habits.</small></span></div>
+        </div>
+        <div class="intro-bottom"><span class="live-dot"></span> DESIGNED FOR EVERYDAY PERFORMANCE</div>
+      </aside>
+
+      <section class="device-showcase" id="device-showcase" aria-label="KINETA app screens">
+        <div class="showcase-heading">
+          <div><span class="eyebrow">THE APP EXPERIENCE</span><h2>One ecosystem.<br><em>Three perspectives.</em></h2></div>
+          <span class="showcase-index">01 <i>/</i> 03</span>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- PHONE 1: MORNING READINESS CHECK-IN & SENSOR SYNC         -->
+        <!-- ========================================================= -->
+        <div class="device-card" data-preview="checkin">
+          <div class="device-caption"><span>01</span><b>Morning check-in</b><small>READINESS</small></div>
+          <main class="device-frame relative bg-[#181716] shadow-phone border border-white/25 flex flex-col">
+            <div class="hidden sm:block absolute -left-[3.5px] top-28 w-[3.5px] h-8 rounded-l bg-[#2F2D2B]"></div>
+            <div class="hidden sm:block absolute -left-[3.5px] top-40 w-[3.5px] h-12 rounded-l bg-[#2F2D2B]"></div>
+            <div class="hidden sm:block absolute -right-[3.5px] top-36 w-[3.5px] h-16 rounded-r bg-[#2F2D2B]"></div>
+
+            <div class="relative flex-1 w-full h-full bg-surface overflow-hidden flex flex-col">
+              <!-- Status Bar & Dynamic Island -->
+              <div class="relative z-30 flex items-center justify-between px-6 pt-3 pb-1.5 text-[11px] font-semibold text-ink/85 select-none">
+                <span class="font-mono tracking-tight">09:41</span>
+                <div class="w-24 h-6 rounded-full bg-[#141312] flex items-center justify-end px-2 gap-1.5">
+                  <span id="island-dot" class="w-2 h-2 rounded-full bg-terracotta transition-colors"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#262523] border border-white/10"></span>
+                </div>
+                <div class="flex items-center gap-1.5 text-ink/80">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M2 20h2V10H2v10zm5 0h2V6H7v14zm5 0h2V2h-2v18zm5 0h2v-7h-2v7z" />
+                  </svg>
+                  <div class="w-5 h-2.5 rounded-[3px] border border-ink/70 p-[1.5px] flex items-center">
+                    <div class="w-full h-full bg-ink rounded-[1.5px]"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Toast -->
+              <div
+                id="in-app-toast-checkin"
+                class="pointer-events-none opacity-0 -translate-y-2 transition-all duration-300 absolute top-11 inset-x-4 z-40 bg-ink text-surface text-xs font-medium py-2.5 px-4 rounded-2xl shadow-lg flex items-center justify-between"
+              >
+                <span id="in-app-toast-msg-checkin">Updated</span>
+                <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+              </div>
+
+              <div class="flex-1 overflow-y-auto no-scrollbar pb-3">
+                <section id="view-checkin" class="min-h-full flex flex-col justify-between">
+                  <div
+                    class="relative pt-3 pb-4 px-5 flex-1 flex flex-col justify-between"
+                    style="
+                      background:
+                        radial-gradient(circle at 50% 22%, rgba(232, 180, 146, 0.45) 0%, rgba(196, 154, 126, 0.16) 46%, transparent 72%),
+                        linear-gradient(180deg, #F4EFEA 0%, #E6DDD2 44%, #D2C0AE 76%, #B49880 100%);
+                    "
+                  >
+                    <div class="flex items-center justify-between z-10">
+                      <div class="flex items-center gap-2">
+                        <svg class="w-5 h-5 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                          <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none" />
+                          <path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M18.7 5.3l-2.8 2.8M8.1 15.9l-2.8 2.8" />
+                        </svg>
+                        <span class="font-extrabold text-[15px] tracking-[0.08em] text-ink">KINETA</span>
+                      </div>
+
+                      <button
+                        id="btn-skip"
+                        type="button"
+                        class="px-3.5 py-1.5 rounded-full bg-white/85 hover:bg-white active:scale-95 text-ink text-xs font-semibold shadow-chip backdrop-blur-sm transition"
+                      >
+                        Skip
+                      </button>
+                    </div>
+
+                    <div class="relative my-2 flex flex-col items-center justify-center">
+                      <div
+                        class="w-full h-40 rounded-[28px] relative overflow-hidden flex items-center justify-center border border-white/50 shadow-inner"
+                        style="background: radial-gradient(ellipse at 50% 68%, #C3A78E 0%, #A7896F 58%, #8B6F57 100%);"
+                      >
+                        <div
+                          class="absolute inset-0 opacity-30"
+                          style="
+                            background-image:
+                              radial-gradient(circle at 22% 28%, rgba(255,255,255,0.4) 1px, transparent 1px),
+                              radial-gradient(circle at 76% 64%, rgba(26,25,24,0.22) 1px, transparent 1px);
+                            background-size: 20px 20px, 28px 28px;
+                          "
+                        ></div>
+
+                        <svg
+                          class="w-36 h-36 relative z-10 drop-shadow-[0_16px_22px_rgba(26,25,24,0.34)] -rotate-12 hover:rotate-0 transition-transform duration-500"
+                          viewBox="0 0 220 220"
+                          fill="none"
+                        >
+                          <defs>
+                            <linearGradient id="bandOuterGrad" x1="25" y1="25" x2="195" y2="195" gradientUnits="userSpaceOnUse">
+                              <stop offset="0%" stop-color="#F7D8C4" />
+                              <stop offset="30%" stop-color="#D89874" />
+                              <stop offset="58%" stop-color="#9B5E41" />
+                              <stop offset="84%" stop-color="#E6B294" />
+                              <stop offset="100%" stop-color="#79452E" />
+                            </linearGradient>
+                            <linearGradient id="bandInnerGrad" x1="55" y1="55" x2="165" y2="165" gradientUnits="userSpaceOnUse">
+                              <stop offset="0%" stop-color="#29221F" />
+                              <stop offset="50%" stop-color="#48362E" />
+                              <stop offset="100%" stop-color="#191513" />
+                            </linearGradient>
+                            <linearGradient id="bandSpec" x1="42" y1="32" x2="152" y2="108" gradientUnits="userSpaceOnUse">
+                              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65" />
+                              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+                            </linearGradient>
+                          </defs>
+
+                          <circle cx="110" cy="110" r="76" stroke="url(#bandOuterGrad)" stroke-width="26" />
+                          <path d="M 52 72 A 70 70 0 0 1 158 54" stroke="url(#bandSpec)" stroke-width="7" stroke-linecap="round" />
+                          <circle cx="110" cy="110" r="62" stroke="url(#bandInnerGrad)" stroke-width="6" />
+                          <circle cx="110" cy="110" r="59" fill="#231D1A" fill-opacity="0.22" />
+                          <circle cx="110" cy="156" r="6.5" fill="#171413" stroke="#C68B6B" stroke-width="1.2" />
+                          <circle cx="110" cy="156" r="2.6" fill="#E85D3F" />
+                          <circle cx="96" cy="153" r="2.2" fill="#8C7A70" />
+                          <circle cx="124" cy="153" r="2.2" fill="#8C7A70" />
+                        </svg>
+
+                        <button
+                          id="btn-sensor-pill"
+                          type="button"
+                          class="absolute bottom-3 left-3 z-20 flex items-center gap-2 bg-white/90 hover:bg-white active:scale-95 px-3 py-1.5 rounded-full shadow-chip backdrop-blur-sm transition"
+                        >
+                          <span id="sensor-dot" class="w-2.5 h-2.5 rounded-full bg-sage transition-colors"></span>
+                          <span class="text-xs font-bold text-ink">Core Band</span>
+                          <span id="sensor-battery" class="text-[11px] font-mono font-semibold text-muted">94%</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="text-center space-y-2 z-10">
+                      <div class="flex items-center justify-center gap-1.5 max-w-[136px] mx-auto">
+                        <span class="h-1 flex-1 rounded-full bg-white"></span>
+                        <span class="h-1 flex-1 rounded-full bg-white/55"></span>
+                        <span class="h-1 flex-1 rounded-full bg-white/35"></span>
+                      </div>
+
+                      <h1 class="text-[18px] leading-snug font-extrabold text-white drop-shadow-[0_1px_4px_rgba(26,25,24,0.24)]">
+                        How Have You Been<br />Feeling This Morning?
+                      </h1>
+
+                      <div class="flex items-center justify-center gap-1 flex-wrap pt-0.5">
+                        <button type="button" data-preset="92" class="readiness-preset px-2 py-1 rounded-full bg-white/25 hover:bg-white/40 text-white text-[10px] font-semibold backdrop-blur-sm transition">
+                          Energized (92)
+                        </button>
+                        <button type="button" data-preset="78" class="readiness-preset px-2 py-1 rounded-full bg-white/40 hover:bg-white/55 text-ink text-[10px] font-bold backdrop-blur-sm transition">
+                          Balanced (78)
+                        </button>
+                        <button type="button" data-preset="71" class="readiness-preset px-2 py-1 rounded-full bg-white/25 hover:bg-white/40 text-white text-[10px] font-semibold backdrop-blur-sm transition">
+                          Restrained (71)
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="mt-2 pt-1 flex flex-col items-center z-10">
+                      <div id="dial-surface" class="relative w-full max-w-[320px] h-[122px] select-none touch-none cursor-pointer">
+                        <svg id="dial-svg" class="w-full h-full overflow-visible" viewBox="0 0 320 135">
+                          <g id="dial-ticks"></g>
+                          <path
+                            d="M 28 112 A 132 102 0 0 1 292 112"
+                            fill="none"
+                            stroke="rgba(255,255,255,0.45)"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                          />
+                          <path
+                            id="dial-active-path"
+                            d="M 28 112 A 132 102 0 0 1 160 10"
+                            fill="none"
+                            stroke="#FFFFFF"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                          />
+                          <text x="48" y="88" text-anchor="middle" fill="#2A2421" font-size="11" font-weight="700" class="font-mono">100</text>
+                          <text x="272" y="88" text-anchor="middle" fill="#2A2421" font-size="11" font-weight="700" class="font-mono">70</text>
+                          <g id="dial-thumb" transform="translate(160, 10)" class="cursor-grab active:cursor-grabbing">
+                            <circle cx="0" cy="0" r="11" fill="rgba(255,255,255,0.35)" />
+                            <circle cx="0" cy="0" r="6.5" fill="#FFFFFF" stroke="#1A1918" stroke-width="1.5" />
+                          </g>
+                        </svg>
+
+                        <div class="absolute inset-x-0 bottom-1 flex flex-col items-center pointer-events-none">
+                          <span id="readiness-score" class="font-mono text-[34px] leading-none font-bold text-ink tracking-tight">
+                            78
+                          </span>
+                          <span id="readiness-state" class="text-xs font-bold text-ink/85 mt-1">
+                            Balanced
+                          </span>
+                        </div>
+                      </div>
+
+                      <input
+                        id="readiness-slider"
+                        type="range"
+                        min="70"
+                        max="100"
+                        value="78"
+                        aria-label="Morning readiness score from 70 to 100"
+                        class="kineta-slider w-40 mt-1 opacity-80 hover:opacity-100"
+                      />
+
+                      <div class="w-full flex items-center justify-between px-2 mt-2">
+                        <button
+                          id="btn-reset-score"
+                          type="button"
+                          aria-label="Reset readiness score"
+                          class="w-10 h-10 rounded-full bg-white/90 hover:bg-white active:scale-95 text-ink shadow-chip flex items-center justify-center transition"
+                        >
+                          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 18l-6-6 6-6" />
+                          </svg>
+                        </button>
+
+                        <button
+                          id="btn-confirm-score"
+                          type="button"
+                          aria-label="Confirm morning check-in"
+                          class="w-10 h-10 rounded-full bg-white hover:bg-terracotta hover:text-white active:scale-95 text-ink shadow-chip flex items-center justify-center transition"
+                        >
+                          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 6L9 17l-5-5" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+
+              <!-- Home Indicator -->
+              <div class="w-full py-1.5 bg-surface flex justify-center z-20">
+                <div class="w-28 h-1 rounded-full bg-ink/25"></div>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- PHONE 2: DAILY PULSE, ENERGY & BIOMETRIC TELEMETRY        -->
+        <!-- ========================================================= -->
+        <div class="device-card" data-preview="telemetry">
+          <div class="device-caption"><span>02</span><b>Pulse &amp; energy</b><small>TELEMETRY</small></div>
+          <main class="device-frame relative bg-[#181716] shadow-phone border border-white/25 flex flex-col">
+            <div class="hidden sm:block absolute -left-[3.5px] top-28 w-[3.5px] h-8 rounded-l bg-[#2F2D2B]"></div>
+            <div class="hidden sm:block absolute -left-[3.5px] top-40 w-[3.5px] h-12 rounded-l bg-[#2F2D2B]"></div>
+            <div class="hidden sm:block absolute -right-[3.5px] top-36 w-[3.5px] h-16 rounded-r bg-[#2F2D2B]"></div>
+
+            <div class="relative flex-1 w-full h-full bg-surface overflow-hidden flex flex-col">
+              <!-- Status Bar & Dynamic Island -->
+              <div class="relative z-30 flex items-center justify-between px-6 pt-3 pb-1.5 text-[11px] font-semibold text-ink/85 select-none">
+                <span class="font-mono tracking-tight">09:41</span>
+                <div class="w-24 h-6 rounded-full bg-[#141312] flex items-center justify-end px-2 gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#262523] border border-white/10"></span>
+                </div>
+                <div class="flex items-center gap-1.5 text-ink/80">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M2 20h2V10H2v10zm5 0h2V6H7v14zm5 0h2V2h-2v18zm5 0h2v-7h-2v7z" />
+                  </svg>
+                  <div class="w-5 h-2.5 rounded-[3px] border border-ink/70 p-[1.5px] flex items-center">
+                    <div class="w-full h-full bg-ink rounded-[1.5px]"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex-1 overflow-y-auto no-scrollbar pb-4">
+                <section id="view-telemetry" class="px-4 pt-2 space-y-3.5">
+                  <div id="weekday-strip" class="grid grid-cols-5 gap-1 text-center pt-1"></div>
+
+                  <div class="flex items-center justify-center gap-2 pt-0.5">
+                    <button id="mode-fuel" type="button" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all">
+                      Fuel
+                    </button>
+                    <button id="mode-movement" type="button" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all">
+                      Movement
+                    </button>
+                  </div>
+
+                  <div class="text-center pt-0.5 pb-0.5">
+                    <div id="telemetry-hero-val" class="font-mono text-[40px] leading-none font-bold text-ink tracking-tight">
+                      1,345
+                    </div>
+                    <div id="telemetry-hero-unit" class="text-xs font-semibold text-muted mt-1.5">
+                      Active kcal
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-card rounded-[22px] p-3 text-center border border-black/[0.03]">
+                      <div class="flex items-center justify-center gap-1.5 text-xs font-medium text-muted">
+                        <svg class="w-3.5 h-3.5 text-ink/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21z" />
+                          <circle cx="12" cy="9.5" r="2.2" />
+                        </svg>
+                        <span id="metric-a-label">Route</span>
+                      </div>
+                      <div id="metric-a-val" class="font-mono text-base font-bold text-ink mt-1">
+                        6.7 km
+                      </div>
+                    </div>
+
+                    <div class="bg-card rounded-[22px] p-3 text-center border border-black/[0.03]">
+                      <div class="flex items-center justify-center gap-1.5 text-xs font-medium text-muted">
+                        <svg class="w-3.5 h-3.5 text-ink/75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="M12 7v5l3 2" stroke-linecap="round" />
+                        </svg>
+                        <span id="metric-b-label">Active Time</span>
+                      </div>
+                      <div id="metric-b-val" class="font-mono text-base font-bold text-ink mt-1">
+                        1h 12m
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="space-y-2 pt-0.5">
+                    <div class="flex items-center justify-between">
+                      <h2 class="text-sm font-extrabold text-ink">Daily Telemetry</h2>
+                      <span id="telemetry-day-label" class="text-[11px] font-mono font-semibold text-muted">Wed 12</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                      <div class="bg-card rounded-[22px] p-3 border border-black/[0.03] flex flex-col justify-between">
+                        <div>
+                          <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-ink">Blood Oxygen</span>
+                            <span id="spo2-delta" class="font-mono text-[11px] font-semibold text-muted">+2%</span>
+                          </div>
+                          <div class="flex items-center gap-1.5 mt-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+                            <span class="text-[11px] font-semibold text-sage">Steady</span>
+                          </div>
+                          <div class="mt-2 flex items-baseline gap-0.5">
+                            <span id="spo2-val" class="font-mono text-xl font-bold text-ink">97.4</span>
+                            <span class="text-xs font-mono font-semibold text-muted">%</span>
+                          </div>
+                        </div>
+                        <div id="spo2-spark-dots" class="mt-3 h-10 flex items-end justify-between gap-1 px-0.5"></div>
+                      </div>
+
+                      <div class="bg-card rounded-[22px] p-3 border border-black/[0.03] flex flex-col justify-between">
+                        <div>
+                          <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-ink">Heart Pulse</span>
+                            <span id="pulse-delta" class="font-mono text-[11px] font-semibold text-muted">-7%</span>
+                          </div>
+                          <div class="flex items-center gap-1.5 mt-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+                            <span id="pulse-status" class="text-[11px] font-semibold text-terracotta">Resting</span>
+                          </div>
+                          <div class="mt-2 flex items-baseline gap-1">
+                            <span id="pulse-val" class="font-mono text-xl font-bold text-ink">68</span>
+                            <span class="text-[11px] font-mono font-semibold text-muted">bpm</span>
+                          </div>
+                        </div>
+                        <div class="mt-3 h-10 flex items-center">
+                          <svg class="w-full h-9 overflow-visible" viewBox="0 0 140 44" fill="none">
+                            <path
+                              id="pulse-wave-path"
+                              d="M 2 26 L 20 26 L 26 22 L 32 28 L 40 26 L 47 26 L 52 9 L 58 39 L 64 17 L 69 26 L 82 26 L 88 21 L 95 27 L 105 26 L 112 13 L 118 35 L 124 26 L 138 26"
+                              stroke="#E85D3F"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                            />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="bg-card rounded-[22px] p-3.5 border border-black/[0.03] space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <h3 class="text-sm font-extrabold text-ink">Recovery Index</h3>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                          <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+                          <span class="text-[11px] font-semibold text-sage">Optimal</span>
+                        </div>
+                      </div>
+                      <div id="recovery-score" class="font-mono text-[26px] font-bold text-ink">
+                        84%
+                      </div>
+                    </div>
+                    <p class="text-[11px] leading-relaxed text-muted">
+                      Calculated from overnight heart-rate variability, respiratory rhythm, and cumulative daily workload balance.
+                    </p>
+                  </div>
+                </section>
+              </div>
+
+              <!-- Home Indicator -->
+              <div class="w-full py-1.5 bg-surface flex justify-center z-20">
+                <div class="w-28 h-1 rounded-full bg-ink/25"></div>
+              </div>
+            </div>
+          </main>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- PHONE 3: CADENCE & STEP MATRIX HEATMAP                    -->
+        <!-- ========================================================= -->
+        <div class="device-card" data-preview="cadence">
+          <div class="device-caption"><span>03</span><b>Cadence</b><small>ACTIVITY MATRIX</small></div>
+          <main class="device-frame relative bg-[#181716] shadow-phone border border-white/25 flex flex-col">
+            <div class="hidden sm:block absolute -left-[3.5px] top-28 w-[3.5px] h-8 rounded-l bg-[#2F2D2B]"></div>
+            <div class="hidden sm:block absolute -left-[3.5px] top-40 w-[3.5px] h-12 rounded-l bg-[#2F2D2B]"></div>
+            <div class="hidden sm:block absolute -right-[3.5px] top-36 w-[3.5px] h-16 rounded-r bg-[#2F2D2B]"></div>
+
+            <div class="relative flex-1 w-full h-full bg-surface overflow-hidden flex flex-col">
+              <!-- Status Bar & Dynamic Island -->
+              <div class="relative z-30 flex items-center justify-between px-6 pt-3 pb-1.5 text-[11px] font-semibold text-ink/85 select-none">
+                <span class="font-mono tracking-tight">09:41</span>
+                <div class="w-24 h-6 rounded-full bg-[#141312] flex items-center justify-end px-2 gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#262523] border border-white/10"></span>
+                </div>
+                <div class="flex items-center gap-1.5 text-ink/80">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M2 20h2V10H2v10zm5 0h2V6H7v14zm5 0h2V2h-2v18zm5 0h2v-7h-2v7z" />
+                  </svg>
+                  <div class="w-5 h-2.5 rounded-[3px] border border-ink/70 p-[1.5px] flex items-center">
+                    <div class="w-full h-full bg-ink rounded-[1.5px]"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Toast -->
+              <div
+                id="in-app-toast-cadence"
+                class="pointer-events-none opacity-0 -translate-y-2 transition-all duration-300 absolute top-11 inset-x-4 z-40 bg-ink text-surface text-xs font-medium py-2.5 px-4 rounded-2xl shadow-lg flex items-center justify-between"
+              >
+                <span id="in-app-toast-msg-cadence">Updated</span>
+                <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+              </div>
+
+              <div class="flex-1 overflow-y-auto no-scrollbar pb-4">
+                <section id="view-cadence" class="px-4 pt-2 space-y-3.5">
+                  <div class="flex items-center justify-between pt-1">
+                    <button
+                      id="btn-cadence-history"
+                      type="button"
+                      aria-label="View cadence logs"
+                      class="w-9 h-9 rounded-full bg-card hover:bg-cardAlt active:scale-95 flex items-center justify-center text-ink transition"
+                    >
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 7v5l3 2" />
+                      </svg>
+                    </button>
+
+                    <h1 class="text-base font-extrabold text-ink">Stats</h1>
+
+                    <button
+                      id="btn-cadence-target"
+                      type="button"
+                      aria-label="Configure step goal"
+                      class="w-9 h-9 rounded-full bg-card hover:bg-cardAlt active:scale-95 flex items-center justify-center text-ink transition"
+                    >
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="flex items-center justify-center gap-2">
+                    <button id="range-month" type="button" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all">
+                      Month
+                    </button>
+                    <button id="range-week" type="button" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all">
+                      Week
+                    </button>
+                  </div>
+
+                  <div class="text-center pt-0.5">
+                    <div id="cadence-hero-steps" class="font-mono text-[40px] leading-none font-bold text-ink tracking-tight">
+                      12,231
+                    </div>
+                    <div id="cadence-hero-label" class="text-xs font-semibold text-muted mt-1.5">
+                      Steps
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between bg-card px-3.5 py-2 rounded-2xl border border-black/[0.03] text-xs">
+                    <span class="text-muted font-medium">Tap or hover a column:</span>
+                    <span id="cadence-readout" class="font-mono font-bold text-ink">Tue: 13,531</span>
+                  </div>
+
+                  <div class="relative pt-8 pb-2 px-1">
+                    <button
+                      type="button"
+                      data-col="1"
+                      class="matrix-callout absolute top-0 right-2 text-xs font-mono font-bold text-ink hover:text-terracotta transition cursor-pointer"
+                    >
+                      Tue: 13,531
+                    </button>
+
+                    <button
+                      type="button"
+                      data-col="0"
+                      class="matrix-callout absolute top-6 left-10 text-xs font-mono font-bold text-ink hover:text-terracotta transition cursor-pointer"
+                    >
+                      Mon: 12,321
+                    </button>
+
+                    <button
+                      type="button"
+                      data-col="4"
+                      class="matrix-callout absolute top-32 right-1 text-xs font-mono font-bold text-ink hover:text-terracotta transition cursor-pointer"
+                    >
+                      Fri: 9,328
+                    </button>
+
+                    <div
+                      id="cadence-matrix-grid"
+                      class="grid grid-cols-12 gap-[4px] sm:gap-[5px] justify-items-center items-center py-2"
+                      role="img"
+                      aria-label="Step cadence dot matrix"
+                    ></div>
+
+                    <div id="cadence-col-labels" class="grid grid-cols-12 gap-[4px] sm:gap-[5px] text-center mt-1.5 text-[10px] font-mono font-semibold text-muted"></div>
+                  </div>
+                </section>
+              </div>
+
+              <!-- Home Indicator -->
+              <div class="w-full py-1.5 bg-surface flex justify-center z-20">
+                <div class="w-28 h-1 rounded-full bg-ink/25"></div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </section>
+    </div>
+
+    <footer class="realm-footer">
+      <div class="footer-project">
+        <span class="footer-name">KINETA</span>
+      </div>
+
+      <div class="footer-credit">
+        DESIGNED &amp; DEVELOPED BY
+        <span class="footer-author">SINA REZAEI</span>
+      </div>
+
+      <div class="footer-brands">
+        <a href="https://starvixdev.github.io/" target="_blank" rel="noopener noreferrer">
+          STARVIXDEV
+        </a>
+
+        <span class="footer-divider">✦</span>
+
+        <a href="https://starvixhub.github.io/" target="_blank" rel="noopener noreferrer">
+          STARVIXHUB
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const state = {
+      bandConnected: true,
+      bandBattery: 94,
+      readiness: 78,
+      dayIdx: 2,
+      telemetryMode: 'movement',
+      cadenceRange: 'week',
+      selectedMatrixCol: 1,
+    };
+
+    const weekTelemetry = [
+      {
+        day: 'Mon', date: '10', activeKcal: '1,210', route: '5.8 km', activeTime: '58m',
+        fuelKcal: '1,840', protein: '98g', hydration: '2.1 L',
+        spo2: '97.8', spo2Delta: '+3%', pulse: '65', pulseDelta: '-5%', pulseStatus: 'Low',
+        recovery: '86%', bars: [5, 8, 4, 9, 6, 10, 7, 5, 8, 6],
+      },
+      {
+        day: 'Tue', date: '11', activeKcal: '1,490', route: '7.4 km', activeTime: '1h 26m',
+        fuelKcal: '2,050', protein: '114g', hydration: '2.4 L',
+        spo2: '97.6', spo2Delta: '+2%', pulse: '71', pulseDelta: '-3%', pulseStatus: 'Steady',
+        recovery: '89%', bars: [7, 10, 6, 8, 9, 7, 10, 8, 6, 9],
+      },
+      {
+        day: 'Wed', date: '12', activeKcal: '1,345', route: '6.7 km', activeTime: '1h 12m',
+        fuelKcal: '1,920', protein: '106g', hydration: '2.2 L',
+        spo2: '97.4', spo2Delta: '+2%', pulse: '68', pulseDelta: '-7%', pulseStatus: 'Resting',
+        recovery: '84%', bars: [6, 9, 4, 8, 5, 10, 6, 9, 5, 8],
+      },
+      {
+        day: 'Thu', date: '13', activeKcal: '1,180', route: '5.3 km', activeTime: '52m',
+        fuelKcal: '1,790', protein: '92g', hydration: '1.9 L',
+        spo2: '97.5', spo2Delta: '+1%', pulse: '67', pulseDelta: '-6%', pulseStatus: 'Resting',
+        recovery: '81%', bars: [4, 7, 6, 5, 8, 6, 7, 5, 7, 6],
+      },
+      {
+        day: 'Fri', date: '14', activeKcal: '960', route: '4.2 km', activeTime: '41m',
+        fuelKcal: '2,120', protein: '102g', hydration: '2.0 L',
+        spo2: '98.1', spo2Delta: '+4%', pulse: '63', pulseDelta: '-9%', pulseStatus: 'Low',
+        recovery: '91%', bars: [3, 6, 5, 7, 4, 8, 6, 4, 6, 5],
+      },
+    ];
+
+    const weekCadenceCols = [
+      { label: 'Mon', steps: 12321, rows: 8, tier: 'mid' },
+      { label: 'Tue', steps: 13531, rows: 12, tier: 'peak' },
+      { label: 'Wed', steps: 11840, rows: 7, tier: 'mid' },
+      { label: 'Thu', steps: 10910, rows: 6, tier: 'soft' },
+      { label: 'Fri', steps: 9328, rows: 5, tier: 'soft' },
+      { label: 'Sat', steps: 12890, rows: 10, tier: 'peak' },
+      { label: 'Sun', steps: 11420, rows: 8, tier: 'mid' },
+      { label: 'M2', steps: 8450, rows: 4, tier: 'soft' },
+      { label: 'T2', steps: 7120, rows: 3, tier: 'faint' },
+      { label: 'W2', steps: 5890, rows: 2, tier: 'faint' },
+      { label: 'Th2', steps: 4620, rows: 2, tier: 'faint' },
+      { label: 'F2', steps: 3410, rows: 1, tier: 'faint' },
+    ];
+
+    const monthCadenceCols = [
+      { label: 'W1', steps: 84210, rows: 10, tier: 'peak' },
+      { label: 'W2', steps: 91450, rows: 12, tier: 'peak' },
+      { label: 'W3', steps: 78300, rows: 8, tier: 'mid' },
+      { label: 'W4', steps: 86740, rows: 11, tier: 'peak' },
+      { label: 'D5', steps: 12400, rows: 7, tier: 'mid' },
+      { label: 'D6', steps: 10850, rows: 6, tier: 'mid' },
+      { label: 'D7', steps: 9640, rows: 5, tier: 'soft' },
+      { label: 'D8', steps: 8210, rows: 4, tier: 'soft' },
+      { label: 'D9', steps: 7500, rows: 4, tier: 'faint' },
+      { label: 'D10', steps: 6400, rows: 3, tier: 'faint' },
+      { label: 'D11', steps: 5120, rows: 2, tier: 'faint' },
+      { label: 'D12', steps: 4200, rows: 1, tier: 'faint' },
+    ];
+
+    const toastTimers = {};
+    function notify(msg, target = 'checkin') {
+      const box = document.getElementById(`in-app-toast-${target}`);
+      const label = document.getElementById(`in-app-toast-msg-${target}`);
+      if (!box || !label) return;
+      label.textContent = msg;
+      box.classList.remove('opacity-0', '-translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimers[target]);
+      toastTimers[target] = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', '-translate-y-2');
+      }, 2200);
+    }
+
+    function arcPointForReadiness(score) {
+      const clamped = Math.max(70, Math.min(100, score));
+      const t = (100 - clamped) / 30;
+      const theta = t * Math.PI;
+      return {
+        x: 160 - 132 * Math.cos(theta),
+        y: 112 - 102 * Math.sin(theta),
+      };
+    }
+
+    function readinessLabel(score) {
+      if (score >= 88) return 'Energized';
+      if (score >= 76) return 'Balanced';
+      return 'Restrained';
+    }
+
+    function buildDialTicks() {
+      const group = document.getElementById('dial-ticks');
+      if (!group) return;
+      group.innerHTML = '';
+
+      const count = 37;
+      for (let i = 0; i <= count; i++) {
+        const theta = (i / count) * Math.PI;
+        const rIn = i % 6 === 0 ? 114 : 120;
+        const rOut = 128;
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', (160 - rIn * Math.cos(theta)).toFixed(1));
+        line.setAttribute('y1', (112 - rIn * 0.78 * Math.sin(theta)).toFixed(1));
+        line.setAttribute('x2', (160 - rOut * Math.cos(theta)).toFixed(1));
+        line.setAttribute('y2', (112 - rOut * 0.78 * Math.sin(theta)).toFixed(1));
+        line.setAttribute('stroke', i % 6 === 0 ? 'rgba(26,25,24,0.42)' : 'rgba(255,255,255,0.52)');
+        line.setAttribute('stroke-width', i % 6 === 0 ? '1.5' : '1');
+        line.setAttribute('stroke-linecap', 'round');
+        group.appendChild(line);
+      }
+    }
+
+    function setReadinessScore(val) {
+      state.readiness = Math.max(70, Math.min(100, Math.round(val)));
+      const { x, y } = arcPointForReadiness(state.readiness);
+
+      const thumb = document.getElementById('dial-thumb');
+      const activePath = document.getElementById('dial-active-path');
+      const scoreEl = document.getElementById('readiness-score');
+      const stateEl = document.getElementById('readiness-state');
+      const sliderEl = document.getElementById('readiness-slider');
+
+      if (thumb) {
+        thumb.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+      }
+      if (activePath) {
+        const largeArc = state.readiness < 85 ? 1 : 0;
+        activePath.setAttribute('d', `M 28 112 A 132 102 0 ${largeArc} 1 ${x.toFixed(1)} ${y.toFixed(1)}`);
+      }
+      if (scoreEl) scoreEl.textContent = String(state.readiness);
+      if (stateEl) stateEl.textContent = readinessLabel(state.readiness);
+      if (sliderEl && Number(sliderEl.value) !== state.readiness) {
+        sliderEl.value = String(state.readiness);
+      }
+    }
+
+    function bindDialGestures() {
+      const surface = document.getElementById('dial-surface');
+      const svg = document.getElementById('dial-svg');
+      if (!surface || !svg) return;
+
+      let dragging = false;
+
+      function scoreFromPointerX(clientX) {
+        const rect = svg.getBoundingClientRect();
+        const rel = (clientX - rect.left) / rect.width;
+        const norm = (Math.max(0.08, Math.min(0.92, rel)) - 0.08) / 0.84;
+        return Math.round(100 - norm * 30);
+      }
+
+      surface.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        surface.setPointerCapture(e.pointerId);
+        setReadinessScore(scoreFromPointerX(e.clientX));
+      });
+
+      surface.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        setReadinessScore(scoreFromPointerX(e.clientX));
+      });
+
+      const endDrag = () => { dragging = false; };
+      surface.addEventListener('pointerup', endDrag);
+      surface.addEventListener('pointercancel', endDrag);
+    }
+
+    function renderWeekdayStrip() {
+      const strip = document.getElementById('weekday-strip');
+      if (!strip) return;
+      strip.innerHTML = '';
+
+      weekTelemetry.forEach((item, idx) => {
+        const selected = idx === state.dayIdx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `py-1.5 px-1 rounded-2xl transition-all flex flex-col items-center ${
+          selected ? 'text-ink font-extrabold' : 'text-muted/80 hover:text-ink font-medium'
+        }`;
+        btn.innerHTML = `
+          <span class="text-[10px] leading-tight">${item.day}</span>
+          <span class="font-mono text-xs mt-0.5 ${selected ? 'text-ink font-bold' : ''}">${item.date}</span>
+          <span class="mt-1 w-1.5 h-1.5 rounded-full ${selected ? 'bg-terracotta' : 'bg-transparent'}"></span>
+        `;
+        btn.addEventListener('click', () => {
+          state.dayIdx = idx;
+          renderTelemetryView();
+        });
+        strip.appendChild(btn);
+      });
+    }
+
+    function renderSpo2SparkDots(bars) {
+      const container = document.getElementById('spo2-spark-dots');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const rows = 6;
+      bars.forEach((val, colIdx) => {
+        const lit = Math.max(1, Math.min(rows, Math.round((val / 10) * rows)));
+        const col = document.createElement('div');
+        col.className = 'flex flex-col-reverse gap-[3px] items-center justify-start h-full';
+
+        for (let r = 0; r < rows; r++) {
+          const dot = document.createElement('span');
+          const active = r < lit;
+          dot.className = `w-[4.5px] h-[4.5px] rounded-full ${
+            active
+              ? r >= 4 || colIdx % 2 === 1
+                ? 'bg-terracotta'
+                : 'bg-[#F28E72]'
+              : 'bg-blush/80'
+          }`;
+          col.appendChild(dot);
+        }
+        container.appendChild(col);
+      });
+    }
+
+    function renderTelemetryView() {
+      renderWeekdayStrip();
+
+      const item = weekTelemetry[state.dayIdx];
+      const isMovement = state.telemetryMode === 'movement';
+
+      const btnMov = document.getElementById('mode-movement');
+      const btnFuel = document.getElementById('mode-fuel');
+      if (btnMov && btnFuel) {
+        btnMov.className = isMovement
+          ? 'px-4 py-1.5 rounded-full text-xs font-bold bg-ink text-surface shadow-sm transition-all'
+          : 'px-4 py-1.5 rounded-full text-xs font-bold text-muted hover:text-ink transition-all';
+        btnFuel.className = !isMovement
+          ? 'px-4 py-1.5 rounded-full text-xs font-bold bg-ink text-surface shadow-sm transition-all'
+          : 'px-4 py-1.5 rounded-full text-xs font-bold text-muted hover:text-ink transition-all';
+      }
+
+      document.getElementById('telemetry-day-label').textContent = `${item.day} ${item.date}`;
+
+      if (isMovement) {
+        document.getElementById('telemetry-hero-val').textContent = item.activeKcal;
+        document.getElementById('telemetry-hero-unit').textContent = 'Active kcal';
+        document.getElementById('metric-a-label').textContent = 'Route';
+        document.getElementById('metric-a-val').textContent = item.route;
+        document.getElementById('metric-b-label').textContent = 'Active Time';
+        document.getElementById('metric-b-val').textContent = item.activeTime;
+      } else {
+        document.getElementById('telemetry-hero-val').textContent = item.fuelKcal;
+        document.getElementById('telemetry-hero-unit').textContent = 'Intake kcal';
+        document.getElementById('metric-a-label').textContent = 'Protein';
+        document.getElementById('metric-a-val').textContent = item.protein;
+        document.getElementById('metric-b-label').textContent = 'Hydration';
+        document.getElementById('metric-b-val').textContent = item.hydration;
+      }
+
+      document.getElementById('spo2-delta').textContent = item.spo2Delta;
+      document.getElementById('spo2-val').textContent = item.spo2;
+      document.getElementById('pulse-delta').textContent = item.pulseDelta;
+      document.getElementById('pulse-status').textContent = item.pulseStatus;
+      document.getElementById('pulse-val').textContent = item.pulse;
+      document.getElementById('recovery-score').textContent = item.recovery;
+
+      renderSpo2SparkDots(item.bars);
+    }
+
+    function matrixTileTone(rowFromTop, filledRows, tier) {
+      const totalRows = 14;
+      const fromBottom = totalRows - 1 - rowFromTop;
+
+      if (fromBottom >= filledRows) {
+        return fromBottom < filledRows + 2 ? 'bg-[#F7ECE7]' : 'bg-[#F2EDE7]';
+      }
+      if (tier === 'peak') return fromBottom >= 6 ? 'bg-terracotta' : 'bg-[#F08164]';
+      if (tier === 'mid') return fromBottom >= 4 ? 'bg-[#EE7252]' : 'bg-[#F4A189]';
+      if (tier === 'soft') return fromBottom >= 2 ? 'bg-[#F29478]' : 'bg-[#F7BFA8]';
+      return 'bg-[#F6B29C]';
+    }
+
+    function renderCadenceView() {
+      const isWeek = state.cadenceRange === 'week';
+      const btnWeek = document.getElementById('range-week');
+      const btnMonth = document.getElementById('range-month');
+
+      if (btnWeek && btnMonth) {
+        btnWeek.className = isWeek
+          ? 'px-4 py-1.5 rounded-full text-xs font-bold bg-ink text-surface shadow-sm transition-all'
+          : 'px-4 py-1.5 rounded-full text-xs font-bold text-muted hover:text-ink transition-all';
+        btnMonth.className = !isWeek
+          ? 'px-4 py-1.5 rounded-full text-xs font-bold bg-ink text-surface shadow-sm transition-all'
+          : 'px-4 py-1.5 rounded-full text-xs font-bold text-muted hover:text-ink transition-all';
+      }
+
+      document.getElementById('cadence-hero-steps').textContent = isWeek ? '12,231' : '340,700';
+      document.getElementById('cadence-hero-label').textContent = isWeek ? 'Steps' : 'Monthly Steps';
+
+      const cols = isWeek ? weekCadenceCols : monthCadenceCols;
+      const safeCol = Math.min(state.selectedMatrixCol, cols.length - 1);
+      const activeCol = cols[safeCol];
+
+      document.getElementById('cadence-readout').textContent =
+        `${activeCol.label}: ${activeCol.steps.toLocaleString('en-US')}`;
+
+      const grid = document.getElementById('cadence-matrix-grid');
+      const labels = document.getElementById('cadence-col-labels');
+      if (!grid || !labels) return;
+
+      grid.innerHTML = '';
+      labels.innerHTML = '';
+
+      const totalRows = 14;
+      const totalCols = 12;
+
+      for (let r = 0; r < totalRows; r++) {
+        for (let c = 0; c < totalCols; c++) {
+          const colItem = cols[c];
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.setAttribute('aria-label', `${colItem.label}: ${colItem.steps.toLocaleString('en-US')} steps`);
+          const toneCls = matrixTileTone(r, colItem.rows, colItem.tier);
+          const ringCls = c === safeCol ? 'ring-1 ring-ink/30' : '';
+
+          tile.className = `cadence-tile w-[13px] h-[13px] sm:w-[15px] sm:h-[15px] rounded-[4px] ${toneCls} ${ringCls}`;
+
+          const selectCol = () => {
+            state.selectedMatrixCol = c;
+            renderCadenceView();
+          };
+
+          tile.addEventListener('mouseenter', selectCol);
+          tile.addEventListener('click', selectCol);
+          grid.appendChild(tile);
+        }
+      }
+
+      cols.forEach((colItem, idx) => {
+        const lbl = document.createElement('span');
+        lbl.className = `truncate ${idx === safeCol ? 'text-terracotta font-bold' : ''}`;
+        lbl.textContent = colItem.label;
+        labels.appendChild(lbl);
+      });
+    }
+
+    function wireEvents() {
+      document.getElementById('btn-sensor-pill')?.addEventListener('click', () => {
+        state.bandConnected = !state.bandConnected;
+        const dot = document.getElementById('sensor-dot');
+        const islandDot = document.getElementById('island-dot');
+        const bat = document.getElementById('sensor-battery');
+
+        if (state.bandConnected) {
+          if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-sage transition-colors';
+          if (islandDot) islandDot.className = 'w-2 h-2 rounded-full bg-terracotta transition-colors';
+          if (bat) bat.textContent = `${state.bandBattery}%`;
+          notify(`Core Band synced • ${state.bandBattery}% battery`, 'checkin');
+        } else {
+          if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-muted transition-colors';
+          if (islandDot) islandDot.className = 'w-2 h-2 rounded-full bg-muted transition-colors';
+          if (bat) bat.textContent = 'Idle';
+          notify('Core Band placed on standby', 'checkin');
+        }
+      });
+
+      document.querySelectorAll('.readiness-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.dataset.preset);
+          setReadinessScore(val);
+          notify(`Readiness set to ${val} (${readinessLabel(val)})`, 'checkin');
+        });
+      });
+
+      document.getElementById('readiness-slider')?.addEventListener('input', (e) => {
+        setReadinessScore(Number(e.target.value));
+      });
+
+      document.getElementById('btn-reset-score')?.addEventListener('click', () => {
+        setReadinessScore(78);
+        notify('Reset readiness score to 78', 'checkin');
+      });
+
+      document.getElementById('btn-skip')?.addEventListener('click', () => {
+        notify('Morning check-in skipped', 'checkin');
+      });
+
+      document.getElementById('btn-confirm-score')?.addEventListener('click', () => {
+        notify(`Logged ${state.readiness} (${readinessLabel(state.readiness)})`, 'checkin');
+      });
+
+      document.getElementById('mode-movement')?.addEventListener('click', () => {
+        state.telemetryMode = 'movement';
+        renderTelemetryView();
+      });
+
+      document.getElementById('mode-fuel')?.addEventListener('click', () => {
+        state.telemetryMode = 'fuel';
+        renderTelemetryView();
+      });
+
+      document.getElementById('range-week')?.addEventListener('click', () => {
+        state.cadenceRange = 'week';
+        renderCadenceView();
+      });
+
+      document.getElementById('range-month')?.addEventListener('click', () => {
+        state.cadenceRange = 'month';
+        renderCadenceView();
+      });
+
+      document.querySelectorAll('.matrix-callout').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.cadenceRange = 'week';
+          state.selectedMatrixCol = Number(btn.dataset.col);
+          renderCadenceView();
+        });
+      });
+
+      document.getElementById('btn-cadence-history')?.addEventListener('click', () => {
+        notify('Showing 3-week step cadence archive', 'cadence');
+      });
+
+      document.getElementById('btn-cadence-target')?.addEventListener('click', () => {
+        notify('Daily cadence goal: 10,000 steps', 'cadence');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      buildDialTicks();
+      setReadinessScore(state.readiness);
+      bindDialGestures();
+
+      renderTelemetryView();
+      renderCadenceView();
+      wireEvents();
+    });
+  </script>
+</body>
+</html>
