@@ -14,7 +14,8 @@ Designed with a warm, refined visual identity, the interface brings together cle
 
 The result is a connected health interface that turns wearable data into a more accessible everyday experience.
 
-\<p align="center">   \<img src="KINETA Health App Showcase.png" alt="KINETA Mobile Health App Showcase" width="100%"> \</p>
+<p align="center"> <img src="KINETA Mobile Health & Wearable UI UX Prototype.png" alt="="KINETA | Wearable Health & Wellness System" width="100%"> </p>
+
 
 ## ✨ Features
 
@@ -70,9 +71,7 @@ The interface uses subtle transitions, interactive controls, and visual feedback
 
 The design prioritizes clarity, usability, and consistency while maintaining a distinctive wearable technology identity.
 
-\<p align="center">
-&#x20; \<img src="KINETA Mobile Health & Wearable UI UX Prototype.png" alt="KINETA Mobile Health and Wearable UI UX Prototype Screens" width="100%">
-\</p>
+<p align="center"> <img src="KINETA Health App Showcase.png" alt="="KINETA | Wearable Health & Wellness System" width="100%"> </p>
 
 > **Know your body. Move with purpose. Keep your health in perfect sync.**
 
