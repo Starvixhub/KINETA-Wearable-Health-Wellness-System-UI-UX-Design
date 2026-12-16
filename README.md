@@ -1,6 +1,6 @@
 # KINETA | Wearable Health & Wellness System UI/UX Design
 
-<p align="center"> <img src="Kineta\_ Health in Perfect Sync.png" alt="KINETA | Wearable Health & Wellness System" width="100%"> </p>
+<p align="center"><img src="Kineta_Health in Perfect Sync.png" alt="KINETA | Wearable Health & Wellness System" width="100%"></p>
 
 **An interactive wearable health and wellness interface designed to transform daily health signals into clear, intuitive, and meaningful insights.**
 
